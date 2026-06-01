@@ -94,4 +94,5 @@ jobs:
           script: |
             set -e
             cd /home/${{ secrets.EC2_USER }}/devops-learning-app
+            sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml down --remove-orphans || true
             sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --remove-orphans
