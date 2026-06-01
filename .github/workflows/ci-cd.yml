@@ -61,7 +61,7 @@ jobs:
 
   # ── Job 3: Deploy (only on push to main) ───────────────────────────────────
   deploy:
-    name: Deploy to Production
+    name: Deploy to EC2
     runs-on: ubuntu-latest
     needs: build
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
@@ -73,16 +73,25 @@ jobs:
       - name: Set version
         run: echo "VERSION=$(echo $GITHUB_SHA | cut -c1-7)" >> $GITHUB_ENV
 
-      # In a real project, replace this step with:
-      # - Push image to Docker Hub / ECR / GCR
-      # - SSH into server and docker compose pull + up
-      # - Or deploy to Kubernetes with kubectl
-      - name: Simulate deployment
-        run: |
-          echo "Deploying image $IMAGE_NAME:$VERSION to production..."
-          echo "In a real pipeline you would:"
-          echo "  1. Push image: docker push registry/$IMAGE_NAME:$VERSION"
-          echo "  2. SSH to server and run: docker compose up -d"
-          echo "  3. Wait for health check to pass"
-          echo "  4. Send Slack/email notification"
-          echo "Deploy complete!"
+      - name: Sync project files to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: ${{ secrets.EC2_PORT || 22 }}
+          source: "app,Dockerfile,docker-compose.yml,docker-compose.prod.yml,nginx,README.md,Makefile,.env.example"
+          target: /home/${{ secrets.EC2_USER }}/devops-learning-app
+
+      - name: Deploy on EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: ${{ secrets.EC2_PORT || 22 }}
+          script_stop: true
+          script: |
+            set -e
+            cd /home/${{ secrets.EC2_USER }}/devops-learning-app
+            sudo docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --remove-orphans
