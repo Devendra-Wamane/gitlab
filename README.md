@@ -14,7 +14,7 @@ Each folder and file in this project demonstrates a real DevOps practice.
 | Multi-service orchestration | `docker-compose.yml` |
 | Reverse Proxy | `nginx/nginx.conf` |
 | Environment Config | `.env.example` |
-| CI/CD Pipeline | `.github/workflows/ci-cd.yml` |
+| CI/CD Pipeline | `.gitlab-ci.yml` |
 | Automated Testing | `app/tests/test_app.py` |
 | Health Checks | `/health` endpoint + Dockerfile HEALTHCHECK |
 | Production vs Dev environments | `docker-compose.prod.yml` |
@@ -102,9 +102,7 @@ devops-learning-app/
 ├── nginx/
 │   └── nginx.conf              # Reverse proxy configuration
 │
-├── .github/
-│   └── workflows/
-│       └── ci-cd.yml           # GitHub Actions CI/CD pipeline
+├── .gitlab-ci.yml              # GitLab CI/CD pipeline
 │
 ├── Dockerfile                  # How to build the container image
 ├── docker-compose.yml          # Dev environment (all services together)
@@ -279,12 +277,12 @@ docker events --filter type=container
 
 **Goal:** Understand how code goes from developer laptop to production automatically.
 
-**Open `.github/workflows/ci-cd.yml` and read through it.**
+**Open `.gitlab-ci.yml` and read through it.**
 
 The pipeline has 3 jobs that run in sequence:
 
 ```
-Push to GitHub
+Push to GitLab
      │
      ▼
  [test]  ← runs pytest
@@ -297,10 +295,9 @@ Push to GitHub
 ```
 
 **To activate this:**
-1. Create a free account on [GitHub](https://github.com)
-2. Create a new repository
-3. Push this code: `git remote add origin <url> && git push -u origin main`
-4. Go to the "Actions" tab — watch the pipeline run!
+1. Create a GitLab project and push this code: `git remote add origin <url> && git push -u origin main`
+2. Open the "CI/CD" or "Build > Pipelines" area in GitLab
+3. Watch the pipeline run
 
 **Challenge:** Add a 4th job called `notify` that runs after `deploy` and prints "Deployment successful! Version: $VERSION". Make it only run if deploy succeeds.
 
@@ -392,5 +389,5 @@ After completing all modules, explore these real-world topics:
 
 - Stuck on Docker? → [docs.docker.com](https://docs.docker.com)
 - Git confused? → [learngitbranching.js.org](https://learngitbranching.js.org) (interactive)
-- GitHub Actions syntax? → [docs.github.com/actions](https://docs.github.com/actions)
+- GitLab CI/CD syntax? → [docs.gitlab.com/ci](https://docs.gitlab.com/ci)
 - Nginx config? → [nginx.org/en/docs](https://nginx.org/en/docs)
